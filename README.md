@@ -135,3 +135,30 @@ Whenever a developer opens a pull request or pushes a commit to the repository, 
 The idea is to fail early. If unit tests, code quality checks, or security scans fail our quality gates, the pipeline should stop rather than publish a potentially vulnerable image.
 
 For security, we'll run validation on pull requests but restrict publishing images to trusted pushes to the main branch.
+Updating the Kubernetes Manifest (CI)
+Once the Docker image has been built, scanned, and pushed to GitHub Container Registry (GHCR), we'll use a shell script to update the image tag in our Kubernetes deployment manifest.
+
+The updated manifest is then committed and pushed back to the GitHub repository. We'll use a unique image tag, such as the Git commit SHA, to keep track of application versions and make rollbacks easier.
+
+This completes the Continuous Integration (CI) portion of our pipeline.
+Continuous Delivery with Argo CD (GitOps)
+For the CD portion, we'll use Argo CD.
+<img width="805" height="509" alt="image" src="https://github.com/user-attachments/assets/c50cd5a0-63e4-4574-89c5-82666221a26d" />
+<img width="746" height="326" alt="image" src="https://github.com/user-attachments/assets/5638ad14-3e62-4235-ba77-980ae4dfe02e" />
+
+
+Argo CD continuously monitors our GitHub repository and compares the desired state defined in Git with the actual state of our Kubernetes cluster.
+
+Whenever the image tag is updated in the Kubernetes manifest, Argo CD detects the change and, with automated sync enabled, deploys the new version of the application to the Kubernetes cluster.
+
+The benefit of this GitOps approach is that Git becomes our single source of truth. Every deployment is version-controlled, traceable, and auditable, and we can roll back by reverting changes in Git.
+
+Another advantage is that our CI pipeline doesn't need direct access to the Kubernetes cluster. Argo CD handles the deployment, creating a separation between CI and CD.
+
+<img width="819" height="859" alt="image" src="https://github.com/user-attachments/assets/fc8970c3-b3e0-477c-95ec-9af8a15cc1a1" />
+
+<img width="822" height="797" alt="image" src="https://github.com/user-attachments/assets/85afd175-717a-4c8e-b276-456a7d78786a" />
+
+<img width="837" height="401" alt="image" src="https://github.com/user-attachments/assets/c2c5898a-de7b-48d2-b7be-7902888f5e9b" />
+
+
