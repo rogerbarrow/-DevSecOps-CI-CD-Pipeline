@@ -86,3 +86,40 @@ The process is straightforward:
 Using a multi-stage build keeps our final Docker image smaller and reduces the attack surface by excluding unnecessary build tools and development dependencies.
 <img width="817" height="481" alt="image" src="https://github.com/user-attachments/assets/4f62f518-0d42-4ced-a4fa-04042b243c76" />
 
+
+<img width="869" height="382" alt="image" src="https://github.com/user-attachments/assets/b394f4eb-3a47-4ab1-84f6-49b8c26c7ed5" />
+
+Optimizing Build Time with Docker Layer Caching
+Docker layer caching allows us to reuse previously built layers instead of rebuilding everything from scratch.
+
+In our Dockerfile, we copy package.json and package-lock.json and install the dependencies before copying the application source code.
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+This means that if a developer changes the application code without modifying the dependency files, Docker can reuse the cached dependency layer instead of downloading all the packages again.
+
+Why is this important? Faster builds reduce CI/CD execution time, lower compute costs, and allow developers to receive feedback and deploy changes more quickly.
+
+This benefit depends on the build cache being available, especially when using temporary CI/CD runners.
+
+<img width="1774" height="887" alt="image" src="https://github.com/user-attachments/assets/db24a9c5-2572-4b25-b122-30cacf7b9eac" />
+<img width="815" height="478" alt="image" src="https://github.com/user-attachments/assets/118c99c8-ebd3-49e4-8d98-87959334038f" />
+<img width="803" height="533" alt="image" src="https://github.com/user-attachments/assets/f571b273-6635-40fb-aea5-78e287ee978d" />
+<img width="799" height="159" alt="image" src="https://github.com/user-attachments/assets/cdf670f0-2c05-44cd-92d4-d2ae22b99aec" />
+Command	Description
+docker run	Creates and starts a container from an image.
+-d	Runs the container in detached mode (background).
+-p 9099:80	Maps port 9099 on our local machine to port 80 inside the container.
+devescop-pipeline	The Docker image name.
+v1	The image version tag.
+The long string returned by Docker is the unique container ID.
+How Port Mapping Works
+Verify the Container
+Check that the container is running:
+docker ps
+
+
+Then open the application in your browser:
+
