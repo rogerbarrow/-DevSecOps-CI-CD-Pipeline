@@ -108,7 +108,8 @@ This benefit depends on the build cache being available, especially when using t
 <img width="815" height="478" alt="image" src="https://github.com/user-attachments/assets/118c99c8-ebd3-49e4-8d98-87959334038f" />
 <img width="803" height="533" alt="image" src="https://github.com/user-attachments/assets/f571b273-6635-40fb-aea5-78e287ee978d" />
 <img width="799" height="159" alt="image" src="https://github.com/user-attachments/assets/cdf670f0-2c05-44cd-92d4-d2ae22b99aec" />
-Command	Description
+
+## Command	Description
 docker run	Creates and starts a container from an image.
 -d	Runs the container in detached mode (background).
 -p 9099:80	Maps port 9099 on our local machine to port 80 inside the container.
@@ -122,4 +123,15 @@ docker ps
 
 
 Then open the application in your browser:
+ ## Building the CI/CD Pipeline with GitHub Actions
+Now that we've successfully containerized and tested the application locally, it's time to automate the process using GitHub Actions.
 
+Whenever a developer opens a pull request or pushes a commit to the repository, the pipeline will automatically trigger. We'll break the pipeline into multiple jobs, sometimes referred to as stages.
+- Unit Testing: Verify that the individual components of the application work as expected.
+- Static Code Analysis: Identify coding issues, unused variables, unused functions, and potential security issues. Additional tools can detect unused dependencies.
+- Docker Build: If the previous checks pass, build the Docker image.
+- Container Security Scan: Use Trivy to scan the Docker image for known vulnerabilities.
+- Push Image: If the image passes our security requirements, push it to GitHub Container Registry (GHCR).
+The idea is to fail early. If unit tests, code quality checks, or security scans fail our quality gates, the pipeline should stop rather than publish a potentially vulnerable image.
+
+For security, we'll run validation on pull requests but restrict publishing images to trusted pushes to the main branch.
